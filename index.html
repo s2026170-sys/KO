@@ -44,7 +44,7 @@
       z-index: 0;
     }
 
-    /* 車体全体 */
+    /* 車体全体（bg.png のドア開口部内にすでに車内が写っている） */
     .layer-bg {
       position: absolute;
       inset: 0;
@@ -68,14 +68,6 @@
       overflow: hidden;
       pointer-events: none;
       z-index: 2;
-    }
-
-    /* 車内（ドアが開いたときに見える奥行き） */
-    .interior-backdrop {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, #dce3ea 0%, #c8d1da 55%, #8d959e 100%);
-      box-shadow: inset 0 0 18px rgba(0,0,0,0.35);
     }
 
     /* 電車らしい開閉：初速〜終端で滑らかに減速 */
@@ -113,7 +105,7 @@
       transform: translateX(106%);
     }
 
-    /* 戸閉め完了時のわずかな揺れ（維持） */
+    /* 戸閉め完了時のわずかな揺れ */
     .stage.is-latching .door-left {
       animation: latch-left 140ms ease-out;
     }
@@ -131,7 +123,7 @@
       100% { transform: translateX(0%); }
     }
 
-    /* ホーム（車体より前面に載せる：高さ・位置は必要に応じて調整） */
+    /* ホーム（車体より前面） */
     .platform {
       position: absolute;
       left: 0;
@@ -226,7 +218,6 @@
 
     <!-- ドア枠（固定値：ドア幅12% / ドア高31% / 横位置19% / 縦位置24%） -->
     <div id="door-frame" class="door-frame">
-      <div class="interior-backdrop"></div>
       <img id="door-left" class="door door-left" alt="左ドア" src="./door-left.png" />
       <img id="door-right" class="door door-right" alt="右ドア" src="./door-right.png" />
     </div>
