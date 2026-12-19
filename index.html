@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>京王8000系 ドア開閉シミュレーター（GitHub / Base64対応版）</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --panel: #1b1f27;
+      --text: #eef1f6;
+      --accent: #e60033;
+      --border: #2f3644;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .stage {
+      position: relative;
+      width: min(960px, 95vw);
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      user-select: none;
+    }
+    .door-clip {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .door {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 1.2s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+      will-change: transform;
+    }
+    .door-left {
+      left: 0;
+      object-position: left center;
+      transform: translateX(0%);
+    }
+    .door-right {
+      right: 0;
+      object-position: right center;
+      transform: translateX(0%);
+    }
+    .stage.is-open .door-left { transform: translateX(-96%); }
+    .stage.is-open .door-right { transform: translateX(96%); }
+
+    .controls {
+      width: min(960px, 95vw);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    button {
+      background: #2a3140;
+      color: var(--text);
+      border: 1px solid #434d63;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      margin-left: auto;
+    }
+    .note {
+      width: min(960px, 95vw);
+      font-size: 12px;
+      color: #a7b0c2;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage" class="stage" aria-label="京王8000系 ドア開閉シミュレーター">
+    <!-- 背景（GitHubに bg.png を置くか、Base64に差し替え） -->
+    <img
+      id="bg-img"
+      class="layer"
+      alt="車体背景"
+      src="./bg.png"
+    />
+
+    <!-- ドア開口部 -->
+    <div class="door-clip">
+      <!-- 左ドア（GitHubに door-left.png を置くか、Base64に差し替え） -->
+      <img
+        id="door-left"
+        class="door door-left"
+        alt="左ドア"
+        src="./door-left.png"
+      />
+      <!-- 右ドア（GitHubに door-right.png を置くか、Base64に差し替え） -->
+      <img
+        id="door-right"
+        class="door door-right"
+        alt="右ドア"
+        src="./door-right.png"
+      />
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="btn-open" class="primary" type="button">開ける</button>
+    <button id="btn-close" type="button">閉める</button>
+    <button id="btn-toggle" type="button">開閉切替</button>
+    <label>
+      開閉時間(秒)
+      <input id="duration" type="number" min="0.2" max="5" step="0.1" value="1.2" style="width:68px;" />
+    </label>
+  </div>
+
+  <div class="note">
+    GitHub運用メモ: 同じフォルダに <code>bg.png</code> / <code>door-left.png</code> / <code>door-right.png</code> を置くだけで動作します。Base64同梱にしたい場合は各 <code>src</code> を <code>data:image/png;base64,...</code> に書き換えてください。
+  </div>
+
+  <script>
+    const stage = document.getElementById("stage");
+    const doors = document.querySelectorAll(".door");
+    const durationInput = document.getElementById("duration");
+
+    function applyDuration() {
+      const sec = Math.max(0.2, Math.min(5, Number(durationInput.value) || 1.2));
+      doors.forEach((d) => {
+        d.style.transitionDuration = `${sec}s`;
+      });
+    }
+
+    function openDoors() {
+      applyDuration();
+      stage.classList.add("is-open");
+    }
+
+    function closeDoors() {
+      applyDuration();
+      stage.classList.remove("is-open");
+    }
+
+    document.getElementById("btn-open").addEventListener("click", openDoors);
+    document.getElementById("btn-close").addEventListener("click", closeDoors);
+    document.getElementById("btn-toggle").addEventListener("click", () => {
+      applyDuration();
+      stage.classList.toggle("is-open");
+    });
+    durationInput.addEventListener("change", applyDuration);
+  </script>
+</body>
+</html>
