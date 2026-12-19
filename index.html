@@ -6,11 +6,11 @@
   <title>京王8000系 ドア開閉シミュレーター</title>
   <style>
     :root {
-      --bg: #111318;
-      --panel: #1b1f27;
-      --text: #eef1f6;
+      --bg: #0e1116;
+      --panel: #191e27;
+      --text: #eef2f7;
       --accent: #e60033;
-      --border: #2f3644;
+      --border: #2c3442;
     }
     * { box-sizing: border-box; }
     body {
@@ -29,13 +29,73 @@
       position: relative;
       width: min(1120px, 95vw);
       aspect-ratio: 16 / 9;
-      background: #0a0c10;
+      background: #1a202c;
       border: 2px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
     }
 
-    /* 背景（車体全体） */
+    /* 空・背景グラデーション（ホーム＆車体を引き立てる） */
+    .sky-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #5d7896 0%, #9ab0c7 52%, #c9d3de 66%, #3f4650 66%, #2b3038 100%);
+      pointer-events: none;
+    }
+
+    /* ホーム（軌道・バラスト・ホーム床・点字ブロック・黄線） */
+    .platform {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 24%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .platform-deck {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 76%;
+      background: linear-gradient(180deg, #7f858e 0%, #666c75 100%);
+      border-top: 3px solid #9aa1ab;
+    }
+    .platform-yellow-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 24%;
+      height: 11%;
+      background: #f2c300;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.22);
+    }
+    .platform-braille {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 35%;
+      height: 10%;
+      background: repeating-linear-gradient(
+        90deg,
+        #d8b200 0px,
+        #d8b200 10px,
+        transparent 10px,
+        transparent 18px
+      );
+      opacity: 0.85;
+    }
+    .platform-edge-shadow {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 24%;
+      background: linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.12));
+    }
+
+    /* 車体全体 */
     .layer-bg {
       position: absolute;
       inset: 0;
@@ -45,6 +105,7 @@
       object-position: center;
       pointer-events: none;
       user-select: none;
+      z-index: 2;
     }
 
     /* ドア枠（固定値：ドア幅12% / ドア高31% / 横位置19% / 縦位置24%） */
@@ -57,33 +118,68 @@
       transform: translate(calc(-50% + 19%), calc(-50% + 24%));
       overflow: hidden;
       pointer-events: none;
+      z-index: 3;
     }
 
+    /* 車内（ドアが開いたときに見える奥行き） */
+    .interior-backdrop {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #dce3ea 0%, #c8d1da 55%, #8d959e 100%);
+      box-shadow: inset 0 0 18px rgba(0,0,0,0.35);
+    }
+
+    /* 電車らしい開閉：初速〜終端で滑らかに減速し、戸閉め末期は少し重みを持たせる */
     .door {
       position: absolute;
       top: 0;
       width: 50%;
       height: 100%;
       object-fit: fill;
-      transition: transform 1.2s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+      transform: translateX(0%);
+      transition-property: transform;
+      transition-duration: var(--door-duration, 1.25s);
+      transition-timing-function: cubic-bezier(0.22, 0.78, 0.28, 1);
       will-change: transform;
       user-select: none;
     }
 
     .door-left {
       left: 0;
-      transform: translateX(0%);
     }
     .door-right {
       right: 0;
-      transform: translateX(0%);
     }
 
+    /* 閉める時は空気圧でスッと噛み合うカーブ */
+    .stage:not(.is-open) .door {
+      transition-timing-function: cubic-bezier(0.55, 0.05, 0.72, 0.96);
+    }
+
+    /* ドアが開ききるよう、枠外へしっかり引き込む */
     .stage.is-open .door-left {
-      transform: translateX(-92%);
+      transform: translateX(-104%);
     }
     .stage.is-open .door-right {
-      transform: translateX(92%);
+      transform: translateX(104%);
+    }
+
+    /* 戸閉め完了時のわずかな揺れ（電車らしさ） */
+    .stage.is-latching .door-left {
+      animation: latch-left 140ms ease-out;
+    }
+    .stage.is-latching .door-right {
+      animation: latch-right 140ms ease-out;
+    }
+    @keyframes latch-left {
+      0% { transform: translateX(-2.2%); }
+      55% { transform: translateX(0.9%); }
+      100% { transform: translateX(0%); }
+    }
+    @keyframes latch-right {
+      0% { transform: translateX(2.2%); }
+      55% { transform: translateX(-0.9%); }
+      100% { transform: translateX(0%); }
     }
 
     .controls {
@@ -122,9 +218,22 @@
 </head>
 <body>
   <div id="stage" class="stage" aria-label="京王8000系 ドア開閉シミュレーター">
+    <div class="sky-bg"></div>
+
+    <!-- ホーム -->
+    <div class="platform" aria-hidden="true">
+      <div class="platform-edge-shadow"></div>
+      <div class="platform-deck"></div>
+      <div class="platform-yellow-line"></div>
+      <div class="platform-braille"></div>
+    </div>
+
+    <!-- 車体背景 -->
     <img id="bg-img" class="layer-bg" alt="車体背景" src="./bg.png" />
 
+    <!-- ドア枠（固定値：ドア幅12% / ドア高31% / 横位置19% / 縦位置24%） -->
     <div id="door-frame" class="door-frame">
+      <div class="interior-backdrop"></div>
       <img id="door-left" class="door door-left" alt="左ドア" src="./door-left.png" />
       <img id="door-right" class="door door-right" alt="右ドア" src="./door-right.png" />
     </div>
@@ -142,29 +251,51 @@
 
   <script>
     const stage = document.getElementById("stage");
-    const doors = document.querySelectorAll(".door");
+    const doorRight = document.getElementById("door-right");
     const durationInput = document.getElementById("duration");
+    let isClosing = false;
 
     function applyDuration() {
       const sec = Math.max(0.2, Math.min(5, Number(durationInput.value) || 1.2));
-      doors.forEach((d) => {
-        d.style.transitionDuration = `${sec}s`;
-      });
+      stage.style.setProperty("--door-duration", `${sec}s`);
     }
 
-    document.getElementById("btn-open").addEventListener("click", () => {
+    function openDoors() {
+      isClosing = false;
+      stage.classList.remove("is-latching");
       applyDuration();
       stage.classList.add("is-open");
-    });
-    document.getElementById("btn-close").addEventListener("click", () => {
+    }
+
+    function closeDoors() {
+      if (!stage.classList.contains("is-open")) return;
+      isClosing = true;
+      stage.classList.remove("is-latching");
       applyDuration();
       stage.classList.remove("is-open");
+    }
+
+    doorRight.addEventListener("transitionend", (e) => {
+      if (e.propertyName !== "transform") return;
+      if (isClosing && !stage.classList.contains("is-open")) {
+        isClosing = false;
+        stage.classList.remove("is-latching");
+        void stage.offsetWidth;
+        stage.classList.add("is-latching");
+      }
     });
+
+    document.getElementById("btn-open").addEventListener("click", openDoors);
+    document.getElementById("btn-close").addEventListener("click", closeDoors);
     document.getElementById("btn-toggle").addEventListener("click", () => {
-      applyDuration();
-      stage.classList.toggle("is-open");
+      if (stage.classList.contains("is-open")) {
+        closeDoors();
+      } else {
+        openDoors();
+      }
     });
     durationInput.addEventListener("change", applyDuration);
+    applyDuration();
   </script>
 </body>
 </html>
