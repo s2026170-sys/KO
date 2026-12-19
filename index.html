@@ -35,64 +35,13 @@
       overflow: hidden;
     }
 
-    /* 空・背景グラデーション（ホーム＆車体を引き立てる） */
+    /* 空・背景グラデーション（最背面） */
     .sky-bg {
       position: absolute;
       inset: 0;
       background: linear-gradient(180deg, #5d7896 0%, #9ab0c7 52%, #c9d3de 66%, #3f4650 66%, #2b3038 100%);
       pointer-events: none;
-    }
-
-    /* ホーム（軌道・バラスト・ホーム床・点字ブロック・黄線） */
-    .platform {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 24%;
-      pointer-events: none;
-      z-index: 1;
-    }
-    .platform-deck {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 76%;
-      background: linear-gradient(180deg, #7f858e 0%, #666c75 100%);
-      border-top: 3px solid #9aa1ab;
-    }
-    .platform-yellow-line {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 24%;
-      height: 11%;
-      background: #f2c300;
-      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.22);
-    }
-    .platform-braille {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 35%;
-      height: 10%;
-      background: repeating-linear-gradient(
-        90deg,
-        #d8b200 0px,
-        #d8b200 10px,
-        transparent 10px,
-        transparent 18px
-      );
-      opacity: 0.85;
-    }
-    .platform-edge-shadow {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      height: 24%;
-      background: linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.12));
+      z-index: 0;
     }
 
     /* 車体全体 */
@@ -105,7 +54,7 @@
       object-position: center;
       pointer-events: none;
       user-select: none;
-      z-index: 2;
+      z-index: 1;
     }
 
     /* ドア枠（固定値：ドア幅12% / ドア高31% / 横位置19% / 縦位置24%） */
@@ -118,7 +67,7 @@
       transform: translate(calc(-50% + 19%), calc(-50% + 24%));
       overflow: hidden;
       pointer-events: none;
-      z-index: 3;
+      z-index: 2;
     }
 
     /* 車内（ドアが開いたときに見える奥行き） */
@@ -129,7 +78,7 @@
       box-shadow: inset 0 0 18px rgba(0,0,0,0.35);
     }
 
-    /* 電車らしい開閉：初速〜終端で滑らかに減速し、戸閉め末期は少し重みを持たせる */
+    /* 電車らしい開閉：初速〜終端で滑らかに減速 */
     .door {
       position: absolute;
       top: 0;
@@ -158,13 +107,13 @@
 
     /* ドアが開ききるよう、枠外へしっかり引き込む */
     .stage.is-open .door-left {
-      transform: translateX(-104%);
+      transform: translateX(-106%);
     }
     .stage.is-open .door-right {
-      transform: translateX(104%);
+      transform: translateX(106%);
     }
 
-    /* 戸閉め完了時のわずかな揺れ（電車らしさ） */
+    /* 戸閉め完了時のわずかな揺れ（維持） */
     .stage.is-latching .door-left {
       animation: latch-left 140ms ease-out;
     }
@@ -180,6 +129,58 @@
       0% { transform: translateX(2.2%); }
       55% { transform: translateX(-0.9%); }
       100% { transform: translateX(0%); }
+    }
+
+    /* ホーム（車体より前面に載せる：高さ・位置は必要に応じて調整） */
+    .platform {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 16%;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .platform-edge-shadow {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 18%;
+      background: linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.08));
+    }
+    .platform-deck {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 82%;
+      background: linear-gradient(180deg, #7f858e 0%, #666c75 100%);
+      border-top: 3px solid #9aa1ab;
+    }
+    .platform-yellow-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 18%;
+      height: 18%;
+      background: #f2c300;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.22);
+    }
+    .platform-braille {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 36%;
+      height: 16%;
+      background: repeating-linear-gradient(
+        90deg,
+        #d8b200 0px,
+        #d8b200 10px,
+        transparent 10px,
+        transparent 18px
+      );
+      opacity: 0.85;
     }
 
     .controls {
@@ -220,14 +221,6 @@
   <div id="stage" class="stage" aria-label="京王8000系 ドア開閉シミュレーター">
     <div class="sky-bg"></div>
 
-    <!-- ホーム -->
-    <div class="platform" aria-hidden="true">
-      <div class="platform-edge-shadow"></div>
-      <div class="platform-deck"></div>
-      <div class="platform-yellow-line"></div>
-      <div class="platform-braille"></div>
-    </div>
-
     <!-- 車体背景 -->
     <img id="bg-img" class="layer-bg" alt="車体背景" src="./bg.png" />
 
@@ -236,6 +229,14 @@
       <div class="interior-backdrop"></div>
       <img id="door-left" class="door door-left" alt="左ドア" src="./door-left.png" />
       <img id="door-right" class="door door-right" alt="右ドア" src="./door-right.png" />
+    </div>
+
+    <!-- ホーム（車体より前面） -->
+    <div class="platform" aria-hidden="true">
+      <div class="platform-edge-shadow"></div>
+      <div class="platform-deck"></div>
+      <div class="platform-yellow-line"></div>
+      <div class="platform-braille"></div>
     </div>
   </div>
 
