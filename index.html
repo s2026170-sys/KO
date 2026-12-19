@@ -47,14 +47,14 @@
       user-select: none;
     }
 
-    /* ドア枠（車体サイズに合わせて調整可能） */
+    /* ドア枠（固定値：ドア幅12% / ドア高31% / 横位置19% / 縦位置24%） */
     .door-frame {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: var(--frame-w, 26%);
-      height: var(--frame-h, 76%);
-      transform: translate(calc(-50% + var(--frame-x, 0%)), calc(-50% + var(--frame-y, 0%)));
+      width: 12%;
+      height: 31%;
+      transform: translate(calc(-50% + 19%), calc(-50% + 24%));
       overflow: hidden;
       pointer-events: none;
     }
@@ -80,10 +80,10 @@
     }
 
     .stage.is-open .door-left {
-      transform: translateX(calc(-1 * var(--open-pct, 92%)));
+      transform: translateX(-92%);
     }
     .stage.is-open .door-right {
-      transform: translateX(var(--open-pct, 92%));
+      transform: translateX(92%);
     }
 
     .controls {
@@ -114,18 +114,9 @@
     label {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      font-size: 12px;
-    }
-    input[type="range"] {
-      width: 84px;
-    }
-    .sliders {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 14px;
+      gap: 6px;
+      font-size: 13px;
       margin-left: auto;
-      align-items: center;
     }
   </style>
 </head>
@@ -143,106 +134,37 @@
     <button id="btn-open" class="primary" type="button">開ける</button>
     <button id="btn-close" type="button">閉める</button>
     <button id="btn-toggle" type="button">開閉切替</button>
-
-    <div class="sliders">
-      <label>
-        ドア幅
-        <input id="frame-w" type="range" min="10" max="60" step="1" value="26" />
-        <span id="frame-w-val">26%</span>
-      </label>
-      <label>
-        ドア高
-        <input id="frame-h" type="range" min="30" max="100" step="1" value="76" />
-        <span id="frame-h-val">76%</span>
-      </label>
-      <label>
-        横位置
-        <input id="frame-x" type="range" min="-30" max="30" step="1" value="0" />
-        <span id="frame-x-val">0%</span>
-      </label>
-      <label>
-        縦位置
-        <input id="frame-y" type="range" min="-30" max="30" step="1" value="0" />
-        <span id="frame-y-val">0%</span>
-      </label>
-      <label>
-        開き量
-        <input id="open-pct" type="range" min="50" max="100" step="1" value="92" />
-        <span id="open-pct-val">92%</span>
-      </label>
-      <label>
-        秒数
-        <input id="duration" type="number" min="0.2" max="5" step="0.1" value="1.2" style="width:58px;" />
-      </label>
-    </div>
+    <label>
+      開閉時間(秒)
+      <input id="duration" type="number" min="0.2" max="5" step="0.1" value="1.2" style="width:68px;" />
+    </label>
   </div>
 
   <script>
     const stage = document.getElementById("stage");
-    const doorFrame = document.getElementById("door-frame");
     const doors = document.querySelectorAll(".door");
+    const durationInput = document.getElementById("duration");
 
-    const controls = {
-      w: document.getElementById("frame-w"),
-      h: document.getElementById("frame-h"),
-      x: document.getElementById("frame-x"),
-      y: document.getElementById("frame-y"),
-      open: document.getElementById("open-pct"),
-      duration: document.getElementById("duration")
-    };
-
-    const labels = {
-      w: document.getElementById("frame-w-val"),
-      h: document.getElementById("frame-h-val"),
-      x: document.getElementById("frame-x-val"),
-      y: document.getElementById("frame-y-val"),
-      open: document.getElementById("open-pct-val")
-    };
-
-    function applySettings() {
-      const w = Number(controls.w.value) || 26;
-      const h = Number(controls.h.value) || 76;
-      const x = Number(controls.x.value) || 0;
-      const y = Number(controls.y.value) || 0;
-      const openPct = Number(controls.open.value) || 92;
-      const sec = Math.max(0.2, Math.min(5, Number(controls.duration.value) || 1.2));
-
-      doorFrame.style.setProperty("--frame-w", `${w}%`);
-      doorFrame.style.setProperty("--frame-h", `${h}%`);
-      doorFrame.style.setProperty("--frame-x", `${x}%`);
-      doorFrame.style.setProperty("--frame-y", `${y}%`);
-      stage.style.setProperty("--open-pct", `${openPct}%`);
-
+    function applyDuration() {
+      const sec = Math.max(0.2, Math.min(5, Number(durationInput.value) || 1.2));
       doors.forEach((d) => {
         d.style.transitionDuration = `${sec}s`;
       });
-
-      labels.w.textContent = `${w}%`;
-      labels.h.textContent = `${h}%`;
-      labels.x.textContent = `${x}%`;
-      labels.y.textContent = `${y}%`;
-      labels.open.textContent = `${openPct}%`;
     }
 
     document.getElementById("btn-open").addEventListener("click", () => {
-      applySettings();
+      applyDuration();
       stage.classList.add("is-open");
     });
     document.getElementById("btn-close").addEventListener("click", () => {
-      applySettings();
+      applyDuration();
       stage.classList.remove("is-open");
     });
     document.getElementById("btn-toggle").addEventListener("click", () => {
-      applySettings();
+      applyDuration();
       stage.classList.toggle("is-open");
     });
-
-    Object.values(controls).forEach((el) => {
-      el.addEventListener("input", applySettings);
-      el.addEventListener("change", applySettings);
-    });
-
-    applySettings();
+    durationInput.addEventListener("change", applyDuration);
   </script>
 </body>
 </html>
